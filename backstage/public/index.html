@@ -12,7 +12,7 @@
   body { background: var(--bg); color: var(--fg); font: 17px/1.45 ui-sans-serif, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; display: grid; grid-template-rows: auto 1fr auto; min-height: 100dvh; }
   header { padding: 20px 20px 8px; }
   header small:empty { display: none; }
-  header small { display: block; font: 600 12px ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
+  header small { display: block; padding-right: 96px; font: 600 12px ui-monospace, Menlo, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); }
   header h1 { margin: 4px 0 0; font-size: 22px; line-height: 1.15; font-weight: 800; letter-spacing: -.01em; }
   header .now { margin-top: 10px; padding: 10px 12px; border-left: 4px solid var(--accent); color: var(--muted); font-size: 15px; }
   header .now b { color: var(--fg); display: block; font-size: 17px; }
@@ -35,7 +35,14 @@
   .vote { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 10px; animation: pop .35s ease-out both; }
   .vote[hidden] { display: none; }
   .vote button { font-size: 52px; line-height: 1; padding: 22px 0; background: var(--surface); border: 3px solid var(--line); border-radius: 18px; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: transform .1s; }
+  .vote .ic { width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .vote button { color: var(--fg); }
+  .vote button.on { color: var(--accent); }
+  .vote button:focus-visible, footer button:focus-visible, .links a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .vote button span { display: block; margin-top: 8px; font-size: 15px; font-weight: 700; color: var(--fg); text-transform: uppercase; letter-spacing: .06em; }
   .vote button:active { transform: scale(.94); }
+  .vnote { margin: 0 0 10px; font-size: 15px; color: var(--muted); }
+  .vnote[hidden] { display: none; }
   .vote button.on { border-color: var(--accent); background: var(--accent-soft); }
   @keyframes pop { from { opacity: 0; transform: scale(.96); } }
   footer { padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 2px solid var(--line); display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 10px; position: sticky; bottom: 0; }
@@ -49,7 +56,47 @@
   .status.on i { background: #6cc48f; }
   .fly { position: fixed; bottom: 110px; font-size: 40px; pointer-events: none; animation: fly 1.6s ease-out forwards; }
   @keyframes fly { to { transform: translateY(-50vh) scale(1.4); opacity: 0; } }
-  @media (prefers-reduced-motion: reduce) { .fly { animation-duration: .4s; } }
+  /* Interactions : réactions qui partent du doigt, vote qui se coche, diapo qui arrive */
+  :root { --expo: cubic-bezier(.16, 1, .3, 1); --quart: cubic-bezier(.25, 1, .5, 1); }
+  footer button { position: relative; transition: transform .12s var(--quart), border-color .2s; }
+  footer button.tap { animation: tap .42s var(--expo); }
+  @keyframes tap { 0% { transform: scale(.86) rotate(-6deg); } 55% { transform: scale(1.08) rotate(3deg); } 100% { transform: none; } }
+  footer .count { position: absolute; top: -8px; right: -6px; min-width: 24px; padding: 2px 6px; border-radius: 999px; background: var(--accent); color: var(--bg); font: 800 13px/1.3 ui-sans-serif, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  footer .count:empty { display: none; }
+  footer .count.bump { animation: bump .35s var(--expo); }
+  @keyframes bump { from { transform: scale(1.5); } }
+  .mine { position: fixed; z-index: 5; font-size: 44px; line-height: 1; pointer-events: none; translate: -50% -50%; animation: mine 1.1s var(--expo) forwards; }
+  @keyframes mine { 0% { transform: translate(0, 0) scale(.6) rotate(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(var(--dx), -46vh) scale(1.5) rotate(var(--rot)); opacity: 0; } }
+  .prog { display: block; height: 4px; margin-top: 10px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .prog[hidden] { display: none; }
+  .prog i { display: block; height: 100%; background: var(--accent); transform-origin: left; transform: scaleX(0); transition: transform .5s var(--expo); }
+  .now b.swap { animation: swap .42s var(--expo); }
+  @keyframes swap { from { opacity: 0; transform: translateY(12px); filter: blur(4px); } }
+  .now.flash { animation: flash .9s var(--quart); }
+  @keyframes flash { from { background: var(--accent-soft); } }
+  .vote:not([hidden]) button { animation: rise .45s var(--expo) both; }
+  .vote:not([hidden]) button + button { animation-delay: 70ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.94); } }
+  .vote .ic path { stroke-dasharray: 32; stroke-dashoffset: 0; }
+  .vote button.just { animation: ring .6s var(--quart); }
+  .vote button.just .ic path { animation: draw .45s var(--expo) both; }
+  @keyframes draw { from { stroke-dashoffset: 32; } }
+  @keyframes ring { from { box-shadow: 0 0 0 0 var(--accent); } to { box-shadow: 0 0 0 16px transparent; } }
+  .vres { display: grid; gap: 8px; margin: 0 0 14px; animation: rise .4s var(--expo) both; }
+  .vres[hidden] { display: none; }
+  .vres div { display: grid; grid-template-columns: 3.2em 1fr 3.4em; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+  .vres .track { height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
+  .vres .track, .vres .fill { display: block; }
+  .vres .fill { height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); transition: transform .6s var(--expo); }
+  .vres .up .fill { background: var(--accent); }
+  .vres .down .fill { background: var(--muted); }
+  .vres output { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: reduce) {
+    .fly { animation-duration: .4s; }
+    .mine, footer button.tap, footer .count.bump, .now b.swap, .now.flash, .vote:not([hidden]) button, .vote button.just, .vote button.just .ic path, .vres { animation: none; }
+    .mine { display: none; }
+    .vres .fill, .prog i { transition: none; }
+  }
 </style>
 <style>{{theme}}</style>
 </head>
@@ -58,7 +105,7 @@
   <header>
     <small>{{event}}</small>
     <h1>{{title}}</h1>
-    <div class="now"><span>{{t.nowOnScreen}}</span><b id="slide">—</b></div>
+    <div class="now"><span>{{t.nowOnScreen}}<span id="num"></span></span><b id="slide">—</b><span class="prog" id="prog" hidden><i id="prog-fill"></i></span></div>
   </header>
   <main>
     <div class="tela" id="tela" hidden>
@@ -66,8 +113,13 @@
       <small>{{t.tapToZoom}}</small>
     </div>
     <div class="vote" id="vote" hidden>
-      <button data-choice="up" aria-label="{{t.yes}}">👍</button>
-      <button data-choice="down" aria-label="{{t.no}}">👎</button>
+      <button data-choice="up"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7"/></svg><span>{{t.yes}}</span></button>
+      <button data-choice="down"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg><span>{{t.no}}</span></button>
+    </div>
+    <p class="vnote" id="vnote" role="status" hidden></p>
+    <div class="vres" id="vres" hidden>
+      <div class="up"><span>{{t.yes}}</span><span class="track"><span class="fill" id="f-up"></span></span><output id="p-up">0 %</output></div>
+      <div class="down"><span>{{t.no}}</span><span class="track"><span class="fill" id="f-down"></span></span><output id="p-down">0 %</output></div>
     </div>
     <h2>{{t.links}}</h2>
     <div class="links" id="links"><div class="empty">{{t.linksEmpty}}</div></div>
@@ -83,10 +135,13 @@
   const CONFIG = {{config}};
   const EMOJI = Object.fromEntries(CONFIG.reactions.map((r) => [r.id, r.emoji]));
   const $ = (id) => document.getElementById(id);
+  // vibration courte, seulement après un premier toucher (sinon le navigateur la bloque)
+  const buzz = (ms) => { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); };
   $("reactions").style.setProperty("--n", CONFIG.reactions.length);
   $("reactions").replaceChildren(...CONFIG.reactions.map((r) => {
     const b = document.createElement("button");
     b.dataset.kind = r.id; b.textContent = r.emoji; b.setAttribute("aria-label", r.label);
+    const c = document.createElement("span"); c.className = "count"; c.setAttribute("aria-hidden", "true"); b.append(c);
     return b;
   }));
   if (/^https?:\/\//i.test(CONFIG.sourceUrl)) { $("source").hidden = false; $("source").firstElementChild.href = CONFIG.sourceUrl; }
@@ -121,7 +176,19 @@
   window.addEventListener("online", resync);
   window.addEventListener("focus", resync);
   function render(s) {
-    $("slide").textContent = s.slide.title || "—";
+    const title = s.slide.title || "—";
+    if (title !== $("slide").textContent) {
+      const changed = $("slide").textContent !== "—";
+      $("slide").textContent = title;
+      if (changed) {
+        for (const [el, c] of [[$("slide"), "swap"], [$("slide").parentElement, "flash"]]) { el.classList.remove(c); void el.offsetWidth; el.classList.add(c); }
+        buzz(15);
+      }
+    }
+    const tot = s.slide.total || 0;
+    $("num").textContent = Number.isInteger(s.slide.index) ? " · " + CONFIG.t.slide + " " + (s.slide.index + 1) + (tot ? " " + CONFIG.t.of + " " + tot : "") : "";
+    $("prog").hidden = !tot;
+    if (tot) $("prog-fill").style.transform = "scaleX(" + Math.min(1, (s.slide.index + 1) / tot) + ")";
     const links = $("links");
     // links vêm do deck: monta com textContent e só aceita http(s), nunca HTML cru
     const safe = s.links.filter((l) => /^https?:\/\//i.test(l.url));
@@ -143,18 +210,27 @@
       $("tela").hidden = !v;
       if (v) { $("tela-img").src = "/tela.jpg?v=" + v; if (!$("zoom").hidden) $("zoom-img").src = "/tela.jpg?v=" + v; }
       else $("zoom").hidden = true;
-      if (first && navigator.vibrate) navigator.vibrate(30);
+      if (first) buzz(30);
     }
     const opened = s.poll.open && !poll.open;
     poll = s.poll;
     $("vote").hidden = !poll.open;
     markVote();
-    if (opened && navigator.vibrate) navigator.vibrate(30);
+    if (opened) buzz(30);
   }
   function markVote() {
     const mine = store.get("vote");
     const choice = mine && mine.id === poll.id ? mine.choice : null;
-    document.querySelectorAll("#vote button").forEach((b) => b.classList.toggle("on", b.dataset.choice === choice));
+    document.querySelectorAll("#vote button").forEach((b) => { b.classList.toggle("on", b.dataset.choice === choice); b.setAttribute("aria-pressed", String(b.dataset.choice === choice)); });
+    $("vnote").hidden = !poll.open;
+    $("vnote").textContent = choice ? CONFIG.t.voted : CONFIG.t.voteOpen;
+    $("vres").hidden = !(poll.open && choice);
+    const total = (poll.up || 0) + (poll.down || 0);
+    for (const k of ["up", "down"]) {
+      const pct = total ? Math.round((poll[k] || 0) / total * 100) : 0;
+      $("f-" + k).style.transform = "scaleX(" + pct / 100 + ")";
+      $("p-" + k).textContent = pct + " %";
+    }
   }
   $("tela-open").addEventListener("click", () => {
     $("zoom-img").src = $("tela-img").src;
@@ -170,8 +246,11 @@
     if (!poll.open || !ws || ws.readyState !== 1) return;
     ws.send(JSON.stringify({ type: "vote", choice: b.dataset.choice, cid }));
     store.set("vote", { id: poll.id, choice: b.dataset.choice });
+    if (b.dataset.choice === "up") poll.up = (poll.up || 0) + 1; else poll.down = (poll.down || 0) + 1;
+    document.querySelectorAll("#vote button").forEach((x) => x.classList.remove("just"));
+    void b.offsetWidth; b.classList.add("just");
     markVote();
-    if (navigator.vibrate) navigator.vibrate(12);
+    buzz(12);
   }));
   const PER_BURST = 4, MAX_FLYING = 24;
   let flying = 0;
@@ -181,8 +260,12 @@
     for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
     return bag.slice(0, max);
   }
+  const own = {}, ownCount = {};
   function burst(m) {
-    for (const k of sample(m.h || {}, PER_BURST)) setTimeout(() => fly(k), Math.random() * 250);
+    // mes propres réactions sont déjà parties de mon doigt : on ne les rejoue pas
+    const h = { ...(m.h || {}) };
+    for (const k in own) { if (h[k]) h[k] = Math.max(0, h[k] - own[k]); delete own[k]; }
+    for (const k of sample(h, PER_BURST)) setTimeout(() => fly(k), Math.random() * 250);
   }
   function fly(kind) {
     if (flying >= MAX_FLYING) return;
@@ -195,9 +278,23 @@
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 1700);
   }
+  function launch(b) {
+    const r = b.getBoundingClientRect(), el = document.createElement("span");
+    el.className = "mine"; el.textContent = b.firstChild.textContent;
+    el.style.left = r.left + r.width / 2 + "px"; el.style.top = r.top + r.height / 2 + "px";
+    el.style.setProperty("--dx", (Math.random() * 120 - 60).toFixed(0) + "px");
+    el.style.setProperty("--rot", (Math.random() * 50 - 25).toFixed(0) + "deg");
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1150);
+  }
   document.querySelectorAll("footer button").forEach((b) => b.addEventListener("click", () => {
+    const k = b.dataset.kind;
+    own[k] = (own[k] || 0) + 1; ownCount[k] = (ownCount[k] || 0) + 1;
+    const c = b.querySelector(".count"); c.textContent = ownCount[k]; c.classList.remove("bump"); void c.offsetWidth; c.classList.add("bump");
+    b.classList.remove("tap"); void b.offsetWidth; b.classList.add("tap");
+    launch(b);
     if (ws && ws.readyState === 1) ws.send(JSON.stringify({ type: "react", kind: b.dataset.kind }));
-    if (navigator.vibrate) navigator.vibrate(10);
+    buzz(10);
   }));
   connect();
 </script>
