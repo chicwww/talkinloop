@@ -5,6 +5,7 @@ import { slides } from "@/components/content";
 import { liveUrl } from "@/components/base";
 import { t } from "@/components/i18n";
 import { PreviewContext } from "@/components/preview";
+import { Icon } from "@/components/Icon";
 import type { RemoteKey, RemoteMessage, StageState, ToRemote, ViewMessage } from "../../backstage/protocol";
 import roteiroJson from "@/components/roteiro.json";
 
@@ -26,7 +27,7 @@ export default function Remote() {
   const [online, setOnline] = useState(false);
   const [view, setView] = useState<View | null>(null);
   const viewAt = useRef(0);
-  const [room, setRoom] = useState<Room>({ slide: { index: 0, title: "" }, links: [], poll: { id: 0, open: false, up: 0, down: 0 }, share: { on: false, v: 0 }, connected: 0, bot: false, publicUrl: "" });
+  const [room, setRoom] = useState<Room>({ slide: { index: 0, title: "", total: 0 }, links: [], poll: { id: 0, open: false, up: 0, down: 0 }, share: { on: false, v: 0 }, connected: 0, bot: false, publicUrl: "" });
   const [now, setNow] = useState(0);
   const cheers = useRef<{ t: number; n: number }[]>([]);
   const [heat, setHeat] = useState(0);
@@ -232,34 +233,34 @@ export default function Remote() {
 
       {room.poll.open && (
         <div className="vote-strip" role="status" aria-label={`${room.poll.up} ${t.deck.yes}, ${room.poll.down} ${t.deck.no}`}>
-          <span>👍 <b>{room.poll.up}</b></span>
+          <span><Icon name="yes" /> <b>{room.poll.up}</b></span>
           <div className="bar"><div style={{ width: `${room.poll.up + room.poll.down ? Math.round((room.poll.up / (room.poll.up + room.poll.down)) * 100) : 50}%` }} /></div>
-          <span><b>{room.poll.down}</b> 👎</span>
+          <span><b>{room.poll.down}</b> <Icon name="no" /></span>
         </div>
       )}
 
       <div className="tools pair">
         <button className={view?.full ? "on" : ""} onClick={() => key("f")} aria-label={view?.full ? t.remote.exitFullscreenLabel : t.remote.fullscreenLabel}>
-          {view?.full ? t.remote.exitFullscreen : t.remote.fullscreen}
+          <Icon name={view?.full ? "exit" : "enter"} />{view?.full ? t.remote.exitFullscreen : t.remote.fullscreen}
         </button>
         <button className={room.share.on ? "on" : ""} onClick={() => { send({ type: "share", on: !room.share.on }); buzz(); }} aria-label={room.share.on ? t.remote.stopShareLabel : t.remote.shareLabel}>
-          {room.share.on ? (room.share.v ? t.remote.sharing : t.remote.shareStarting) : t.remote.share}
+          <Icon name="share" />{room.share.on ? (room.share.v ? t.remote.sharing : t.remote.shareStarting) : t.remote.share}
         </button>
       </div>
 
       <div className="tools">
-        <button onClick={toggleMode} aria-label={mode === "laser" ? t.remote.laserLabel : t.remote.spotLabel}>{mode === "laser" ? t.remote.laser : t.remote.spot}</button>
-        <button className={view?.black ? "on" : ""} onClick={() => key("b")} aria-label={t.remote.blackLabel}>{t.remote.black}</button>
+        <button onClick={toggleMode} aria-label={mode === "laser" ? t.remote.laserLabel : t.remote.spotLabel}><Icon name={mode === "laser" ? "laser" : "spot"} />{mode === "laser" ? t.remote.laser : t.remote.spot}</button>
+        <button className={view?.black ? "on" : ""} onClick={() => key("b")} aria-label={t.remote.blackLabel}><Icon name="black" />{t.remote.black}</button>
         <button className={room.poll.open ? "on" : ""} onClick={() => { send({ type: "poll", open: !room.poll.open }); buzz(); }} aria-label={room.poll.open ? t.remote.closePollLabel : t.remote.openPollLabel}>
-          {room.poll.open ? t.remote.closePoll : t.remote.openPoll}
+          <Icon name={room.poll.open ? "close" : "poll"} />{room.poll.open ? t.remote.closePoll : t.remote.openPoll}
         </button>
-        {hasVideo && <button onClick={() => key("v")}>{t.remote.video}</button>}
-        <button className={room.bot ? "on" : ""} onClick={() => { send({ type: "bot", on: !room.bot }); buzz(); }} aria-label={t.remote.botLabel}>🤖</button>
+        {hasVideo && <button onClick={() => key("v")}><Icon name="video" />{t.remote.video}</button>}
+        <button className={room.bot ? "on" : ""} onClick={() => { send({ type: "bot", on: !room.bot }); buzz(); }} aria-label={t.remote.botLabel} aria-pressed={room.bot}><Icon name="auto" /></button>
       </div>
 
       <nav className="nav">
-        <button className="prev" onClick={() => key("ArrowLeft")} aria-label={t.remote.back}>◀</button>
-        <button className="next" onClick={() => key("ArrowRight")} aria-label={t.remote.forwardLabel}>{t.remote.forward}</button>
+        <button className="prev" onClick={() => key("ArrowLeft")} aria-label={t.remote.back}><Icon name="prev" size={30} /></button>
+        <button className="next" onClick={() => key("ArrowRight")} aria-label={t.remote.forwardLabel}>{t.remote.forward}<Icon name="next" size={30} /></button>
       </nav>
     </div>
   );
