@@ -91,7 +91,7 @@ ${chart(r.timeline)}
 ${r.slides.map((s) => `<tr><td>${pad(s.slide)}</td><td class="t">${esc(s.title)}</td><td class="n">${dur(s.timeMs)}</td><td class="n">${s.reactions}</td><td class="n">${s.peakAudience}</td><td>${time(s.firstAt)}</td></tr>`).join("") || empty(6, t.noSlides)}
 </tbody></table></div>
 <h2>${esc(t.pollsTitle)}</h2>
-<div class="scroll"><table><thead><tr><th>#</th><th>${esc(t.slide)}</th><th class="n">👍</th><th class="n">👎</th><th>${esc(t.openedAt)}</th><th>${esc(t.duration)}</th></tr></thead><tbody>
+<div class="scroll"><table><thead><tr><th>#</th><th>${esc(t.slide)}</th><th class="n">${esc(t.yes)}</th><th class="n">${esc(t.no)}</th><th>${esc(t.openedAt)}</th><th>${esc(t.duration)}</th></tr></thead><tbody>
 ${r.polls.map((p) => `<tr><td>${p.n}</td><td class="t">${p.slide ? pad(p.slide) + " · " : ""}${esc(p.slideTitle)}</td><td class="n">${p.up}</td><td class="n">${p.down}</td><td>${time(p.openedAt)}</td><td>${p.closedAt ? dur(Date.parse(p.closedAt) - Date.parse(p.openedAt)) : esc(t.open)}</td></tr>`).join("") || empty(6, t.noPolls)}
 </tbody></table></div>
 <h2>${esc(t.clicksTitle)}</h2>

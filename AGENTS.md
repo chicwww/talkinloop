@@ -19,7 +19,7 @@ backstage/                 o servidor ao vivo (TypeScript): plateia, passador, m
 
 Uma apresentação é uma pasta em `deck/talks/` com:
 
-- `deck.config.json`: título, evento, autor, idioma (`lang`: `pt-BR` ou `en`), fuso (`timeZone`), reações, tema, link do código-fonte.
+- `deck.config.json`: título, evento, autor, idioma (`lang`: `pt-BR`, `en` ou `fr`), fuso (`timeZone`), reações, tema, link do código-fonte.
 - `slides/index.tsx`: os slides (e o que só esta palestra usa: imagens em SVG, um fundo próprio).
 - `ROTEIRO.md`: a fala de cada slide (opcional).
 - `public/`: imagens e vídeos.
@@ -156,8 +156,8 @@ A página da plateia usa as cores de `dark`. Confira os dois temas (`npm run png
 
 ## Idioma
 
-`lang` no `deck.config.json` escolhe o idioma da interface: `pt-BR` ou `en` (qualquer valor que
-não comece com `pt` cai em inglês). Vale para o passador, as dicas de teclas, a página da plateia,
+`lang` no `deck.config.json` escolhe o idioma da interface: `pt-BR`, `en` ou `fr` (qualquer
+valor que não comece com `pt` ou `fr` cai em inglês). Vale para o passador, as dicas de teclas, a página da plateia,
 as métricas e o que o servidor imprime. Os slides e o roteiro você escreve no idioma que quiser.
 Os textos ficam em `deck/components/i18n.ts` e `backstage/i18n.ts`; um idioma novo é um bloco a
 mais em cada um.
