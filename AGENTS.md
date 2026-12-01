@@ -82,6 +82,7 @@ funcionando de cada bloco abaixo.
 - **Vídeo:** `<Demo src="/demo/x.mp4" fallback={...} />`; o arquivo vai em `public/demo/`.
 - **Imagem:** arquivo em `public/` e `src={`${BASE}/arquivo.png`}`, com `BASE` de `@/components/base`, dentro de `<div className="diagram">`. Sempre com `alt`.
 - **`kind: "title"` e `"final"`** fazem o QR da plateia crescer; use no primeiro e no último slide.
+- **Ao vivo no slide:** `useLive()` (de `@/components/live-context`) devolve o estado da sala (`connected`, `poll`) e `useStep()` o passo atual. Fora do deck (passador, PDF) `useLive()` é `null` e o passo mostra tudo. Não ponha um número que muda dentro de `h1`, `h2`, `.big` ou `.quote`: essas palavras são separadas no DOM.
 
 ### O que a moldura já ocupa
 

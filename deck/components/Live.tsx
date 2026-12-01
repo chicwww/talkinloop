@@ -18,6 +18,7 @@ type Props = {
   index: number; title: string; links: Link[];
   step: number; steps: number; black: boolean; notes: boolean; full: boolean; startedAt: number | null; scale: number;
   onPublicUrl?: (url: string) => void;
+  onState?: (state: StageState) => void;
 };
 
 const NOT_IN_SHOT = ["reactions", "poll", "pointer-layer", "backdrop"];
@@ -32,7 +33,9 @@ function rootVars(): Record<string, string> {
   return vars;
 }
 
-export default function Live({ index, title, links, step, steps, black, notes, full, startedAt, scale, onPublicUrl }: Props) {
+export default function Live({ index, title, links, step, steps, black, notes, full, startedAt, scale, onPublicUrl, onState }: Props) {
+  const onStateRef = useRef(onState);
+  onStateRef.current = onState;
   const ws = useRef<WebSocket | null>(null);
   const [online, setOnline] = useState(false);
   const [state, setState] = useState<StageState>({ slide: { index: 0, title: "", total: 0 }, links: [], poll: { id: 0, open: false, up: 0, down: 0 }, share: { on: false, v: 0 }, connected: 0, bot: false, publicUrl: "" });
@@ -56,7 +59,7 @@ export default function Live({ index, title, links, step, steps, black, notes, f
         lastMsg = Date.now();
         let m: ToDeck;
         try { m = JSON.parse(e.data) as ToDeck; } catch { return; }
-        if (m.type === "state") setState(m.state);
+        if (m.type === "state") { setState(m.state); onStateRef.current?.(m.state); }
         if (m.type === "burst") {
           const add: Reaction[] = sample(m.h ?? {}, PER_BURST).map((k) => ({ id: seq.current++, kind: k, x: 8 + Math.random() * 84, delay: Math.random() * 250 }));
           if (!add.length) return;

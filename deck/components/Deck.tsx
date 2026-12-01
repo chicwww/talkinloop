@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Backdrop, slides } from "@/components/content";
 import Chrome from "@/components/Chrome";
 import Live from "@/components/Live";
+import { LiveContext, StepContext } from "@/components/live-context";
+import type { StageState } from "../../backstage/protocol";
 import { BASE } from "@/components/base";
 import { BUILD_PUBLIC_URL } from "@/components/config";
 import { t } from "@/components/i18n";
@@ -68,6 +70,7 @@ const minuteToMs = (m: string) => { const [a, b] = m.split(":").map(Number); ret
 
 export default function Deck({ index: initial }: { index: number }) {
   const [view, setView] = useState<View>({ index: initial, step: 0, dir: 1 });
+  const [live, setLive] = useState<StageState | null>(null);
   const [leaving, setLeaving] = useState<{ index: number; step: number; dir: 1 | -1; key: number } | null>(null);
   const [fragTotal, setFragTotal] = useState(0);
   const [notes, setNotes] = useState(false);
@@ -276,14 +279,16 @@ export default function Deck({ index: initial }: { index: number }) {
           style={{ "--s": scale } as React.CSSProperties}
           aria-live="polite"
         >
-          {slide.content}
+          <LiveContext.Provider value={live}>
+            <StepContext.Provider value={{ step: view.step, steps: fragTotal }}>{slide.content}</StepContext.Provider>
+          </LiveContext.Provider>
         </div>
 
         <Chrome kind={slide.kind} index={view.index} total={total} url={publicUrl} style={frameStyle} />
 
         <Live
           index={view.index} title={slide.title} links={slide.links ?? []}
-          step={view.step} steps={fragTotal} black={black} notes={notes} full={full} startedAt={startedAt} scale={scale} onPublicUrl={onPublicUrl}
+          step={view.step} steps={fragTotal} black={black} notes={notes} full={full} startedAt={startedAt} scale={scale} onPublicUrl={onPublicUrl} onState={setLive}
         />
       </div>
 
