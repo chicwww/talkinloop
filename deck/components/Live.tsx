@@ -1,8 +1,10 @@
 "use client";
 
+import { Icon } from "@/components/Icon";
 import { useEffect, useRef, useState } from "react";
 import { liveUrl, sample } from "@/components/base";
 import { EMOJI, FALLBACK_EMOJI } from "@/components/config";
+import { slides } from "@/components/content";
 import { t } from "@/components/i18n";
 import type { Link } from "@/components/types";
 import type { DeckMessage, StageState, ToDeck } from "../../backstage/protocol";
@@ -33,7 +35,7 @@ function rootVars(): Record<string, string> {
 export default function Live({ index, title, links, step, steps, black, notes, full, startedAt, scale, onPublicUrl }: Props) {
   const ws = useRef<WebSocket | null>(null);
   const [online, setOnline] = useState(false);
-  const [state, setState] = useState<StageState>({ slide: { index: 0, title: "" }, links: [], poll: { id: 0, open: false, up: 0, down: 0 }, share: { on: false, v: 0 }, connected: 0, bot: false, publicUrl: "" });
+  const [state, setState] = useState<StageState>({ slide: { index: 0, title: "", total: 0 }, links: [], poll: { id: 0, open: false, up: 0, down: 0 }, share: { on: false, v: 0 }, connected: 0, bot: false, publicUrl: "" });
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [pointer, setPointer] = useState<Pointer | null>(null);
   const seq = useRef(0);
@@ -91,7 +93,7 @@ export default function Live({ index, title, links, step, steps, black, notes, f
   useEffect(() => { if (publicUrl) onPublicUrl?.(publicUrl); }, [publicUrl, onPublicUrl]);
 
   useEffect(() => {
-    if (online) sendMsg({ type: "slide", index, title, links });
+    if (online) sendMsg({ type: "slide", index, title, total: slides.length, links });
   }, [online, index, title, links]);
 
   useEffect(() => {
@@ -167,11 +169,11 @@ export default function Live({ index, title, links, step, steps, black, notes, f
       </div>
       {state.poll.open && (
         <div className="poll" role="status" aria-label={`${state.poll.up} ${t.deck.yes}, ${state.poll.down} ${t.deck.no}`}>
-          <span className="poll-emoji">👍</span>
+          <span className="poll-emoji"><Icon name="yes" size={40} /></span>
           <b>{state.poll.up}</b>
           <div className={`poll-bar ${votes ? "" : "empty"}`}><div style={{ width: `${upPct}%` }} /></div>
           <b className="down">{state.poll.down}</b>
-          <span className="poll-emoji">👎</span>
+          <span className="poll-emoji"><Icon name="no" size={40} /></span>
         </div>
       )}
     </>

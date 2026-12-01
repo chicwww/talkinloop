@@ -206,8 +206,9 @@ test("o deck libera links para a plateia; entrada malformada não derruba o serv
   const phone = await connect(srv.port, "/ws");
   deck.raw("texto solto");
   deck.raw({ type: "slide", index: "x", title: null, links: [null, 3, { url: 5 }, { label: "sem url" }] });
-  deck.say({ type: "slide", index: 2, title: "Fontes", links: [{ label: "Artigo", url: "https://example.com/artigo" }] });
+  deck.say({ type: "slide", index: 2, title: "Fontes", total: 12, links: [{ label: "Artigo", url: "https://example.com/artigo" }] });
   const s = await phone.next(publicWhere((st) => st.slide.title === "Fontes"));
+  assert.equal(s.state.slide.total, 12);
   assert.deepEqual(s.state.links, [{ label: "Artigo", url: "https://example.com/artigo" }]);
   assert.equal(s.state.slide.index, 2);
   deck.close(); phone.close();

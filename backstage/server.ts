@@ -55,7 +55,7 @@ function deny(res: ServerResponse) {
 }
 
 const state: { slide: PublicState["slide"]; links: PublicState["links"]; bot: boolean; poll: Poll; share: Share } = {
-  slide: { index: 0, title: "" },
+  slide: { index: 0, title: "", total: 0 },
   links: [],
   bot: false,
   poll: { id: 0, open: false, up: 0, down: 0 },
@@ -293,7 +293,7 @@ wss.on("connection", (ws: Client) => {
         break;
       case "slide": {
         if (ws.sub !== "deck") return;
-        state.slide = { index: int(m.index), title: String(m.title || "") };
+        state.slide = { index: int(m.index), title: String(m.title || ""), total: Math.min(int(m.total), 999) };
         metrics.slide(state.slide.index, state.slide.title);
         for (const l of Array.isArray(m.links) ? m.links as unknown[] : []) {
           if (typeof l !== "object" || l === null) continue;

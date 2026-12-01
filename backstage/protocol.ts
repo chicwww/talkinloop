@@ -8,7 +8,7 @@ export type Poll = { id: number; open: boolean; up: number; down: number };
 export type Share = { on: boolean; v: number };
 
 export type PublicState = {
-  slide: { index: number; title: string };
+  slide: { index: number; title: string; total: number }; // total = 0 quand le deck ne l'envoie pas
   links: Link[];
   poll: Poll;
   share: Share;
@@ -31,7 +31,7 @@ export type StageCommand =
   | { type: "share"; on: boolean };
 
 export type DeckMessage =
-  | { type: "slide"; index: number; title: string; links: Link[] }
+  | { type: "slide"; index: number; title: string; total?: number; links: Link[] }
   | { type: "view"; index: number; step: number; steps: number; black: boolean; notes: boolean; full: boolean; elapsed: number | null }
   | { type: "shot"; data: string } // data URL JPEG, até 2 MB, só com o envio ligado
   | StageCommand;
